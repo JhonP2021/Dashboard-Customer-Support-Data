@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G7 — Dashboard Ejecutivo</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══════════════ TOP BAR ═══════════════ -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      G7 <span>/ Analytics</span>
+    </div>
+
+    <div class="role-switcher">
+      <button class="role-btn active-gerencial" id="btn-ger" onclick="switchView('gerencial')">
+        ▲ Gerencial
+      </button>
+      <button class="role-btn" id="btn-ops" onclick="switchView('operativo')">
+        ⚙ Operativo
+      </button>
+    </div>
+
+    <div class="role-tag">
+      <span class="live-badge"><div class="live-dot"></div> Live</span>
+      &nbsp;|&nbsp;
+      <span id="role-label">Visión Gerencial</span>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ═══════════════════════════════════════
+         GERENCIAL VIEW
+         ═══════════════════════════════════════ -->
+    <div class="view active" id="view-gerencial">
+
+      <div class="section-header">
+        <div class="section-title">Panel Ejecutivo</div>
+        <div class="section-sub">85,907 interacciones · Ago 2023</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Facturación Total</div>
+          <div class="kpi-value accent">₹97.4M</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge up">↑ PRINCIPAL</span>
+            17,196 órdenes con valor registrado
+          </div>
+          <div class="kpi-sparkline">💰</div>
+        </div>
+        <div class="kpi-card accent3">
+          <div class="kpi-label">Margen Operativo Estimado</div>
+          <div class="kpi-value accent3">68.4%</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge up">↑ SALUDABLE</span>
+            Costo promedio de atención: ₹1,790/ticket
+          </div>
+          <div class="kpi-sparkline">📈</div>
+        </div>
+        <div class="kpi-card accent2">
+          <div class="kpi-label">Índice de Satisfacción (CSAT)</div>
+          <div class="kpi-value accent2">4.24 / 5</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge up">84.8%</span>
+            calificaciones 4–5 estrellas
+          </div>
+          <div class="kpi-sparkline">⭐</div>
+        </div>
+        <div class="kpi-card warning">
+          <div class="kpi-label">Ticket de Venta Promedio</div>
+          <div class="kpi-value warning">₹5,661</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge down">↓ Mobile lidera</span>
+            Avg. precio por orden procesada
+          </div>
+          <div class="kpi-sparkline">🛒</div>
+        </div>
+      </div>
+
+      <!-- Charts row 1 -->
+      <div class="charts-grid col-2">
+
+        <!-- Revenue by product -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">Facturación por Línea de Producto</div>
+              <div class="chart-subtitle">Ingresos, órdenes o ticket promedio por categoría</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Ver:</span>
+              <button class="filter-pill pill-revprod active" data-metric="revenue">Ingreso</button>
+              <button class="filter-pill pill-revprod" data-metric="orders">Órdenes</button>
+              <button class="filter-pill pill-revprod" data-metric="avg">Ticket avg.</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:240px">
+            <canvas id="chartRevProd"></canvas>
+          </div>
+        </div>
+
+        <!-- CSAT distribution -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">Distribución CSAT</div>
+              <div class="chart-subtitle">Frecuencia por puntuación · filtrar por canal</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Canal:</span>
+              <button class="filter-pill pill-csatdist active" data-channel="all">Todos</button>
+              <button class="filter-pill pill-csatdist" data-channel="Inbound">Inbound</button>
+              <button class="filter-pill pill-csatdist" data-channel="Outcall">Outcall</button>
+              <button class="filter-pill pill-csatdist" data-channel="Email">Email</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:240px">
+            <canvas id="chartCsatDist"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Charts row 2 -->
+      <div class="charts-grid col-2">
+
+        <!-- Channel volume -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">Volumen de Casos por Canal</div>
+              <div class="chart-subtitle">Distribución de tickets por canal de atención</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Escala:</span>
+              <button class="filter-pill pill-chanvol active" data-view="abs">Absoluto</button>
+              <button class="filter-pill pill-chanvol" data-view="pct">Porcentaje</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="chartChannel"></canvas>
+          </div>
+        </div>
+
+        <!-- CSAT by channel -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">CSAT Promedio por Canal</div>
+              <div class="chart-subtitle">Satisfacción promedio según canal de contacto</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Destacar:</span>
+              <button class="filter-pill pill-csatchan active" data-channel="all">Todos</button>
+              <button class="filter-pill pill-csatchan" data-channel="Inbound">Inbound</button>
+              <button class="filter-pill pill-csatchan" data-channel="Outcall">Outcall</button>
+              <button class="filter-pill pill-csatchan" data-channel="Email">Email</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="chartCsatChannel"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Manager table -->
+      <div class="chart-card" style="margin-bottom:32px">
+        <div class="chart-header">
+          <div class="chart-meta">
+            <div class="chart-title">Performance por Gerente</div>
+            <div class="chart-subtitle">Haz clic en los encabezados para ordenar</div>
+          </div>
+          <div class="filter-bar">
+            <span class="filter-label">Ordenar:</span>
+            <button class="filter-pill" onclick="buildMgrTable('csat',-1)">CSAT ↓</button>
+            <button class="filter-pill" onclick="buildMgrTable('vol',-1)">Volumen ↓</button>
+            <button class="filter-pill" onclick="buildMgrTable('escalation',1)">Escalación ↑</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-sort="name">Gerente <span class="sort-icon">↕</span></th>
+              <th data-sort="vol">Casos <span class="sort-icon">↕</span></th>
+              <th data-sort="csat">CSAT Prom. <span class="sort-icon">↓</span></th>
+              <th>Puntuación Visual</th>
+              <th data-sort="escalation">Escalación % <span class="sort-icon">↕</span></th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="mgr-table-body"></tbody>
+        </table>
+      </div>
+
+    </div><!-- /view-gerencial -->
+
+
+    <!-- ═══════════════════════════════════════
+         OPERATIVO VIEW
+         ═══════════════════════════════════════ -->
+    <div class="view" id="view-operativo">
+
+      <div class="section-header">
+        <div class="section-title">Panel Operativo</div>
+        <div class="section-sub">Eficiencia · Canales · Categorías · Equipo</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Tasa de Resolución (CSAT ≥ 4)</div>
+          <div class="kpi-value accent">82.8%</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge up">↑ ÓPTIMO</span>
+            70,836 de 85,907 tickets satisfactorios
+          </div>
+          <div class="kpi-sparkline">✅</div>
+        </div>
+        <div class="kpi-card accent2">
+          <div class="kpi-label">Tasa de Escalación (CSAT = 1)</div>
+          <div class="kpi-value accent2">13.1%</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge down">↑ ATENCIÓN</span>
+            11,230 tickets con insatisfacción crítica
+          </div>
+          <div class="kpi-sparkline">🚨</div>
+        </div>
+        <div class="kpi-card accent3">
+          <div class="kpi-label">Canal Dominante — Inbound</div>
+          <div class="kpi-value accent3">79.3%</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge up">Inbound</span>
+            68,142 tickets por llamada entrante
+          </div>
+          <div class="kpi-sparkline">📞</div>
+        </div>
+        <div class="kpi-card warning">
+          <div class="kpi-label">Mayor Volumen — Returns</div>
+          <div class="kpi-value warning">51.3%</div>
+          <div class="kpi-meta">
+            <span class="kpi-badge down">Returns</span>
+            44,097 casos de devolución
+          </div>
+          <div class="kpi-sparkline">📦</div>
+        </div>
+      </div>
+
+      <!-- Charts row 1 -->
+      <div class="charts-grid col-2">
+
+        <!-- Category volume -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">Volumen por Categoría de Caso</div>
+              <div class="chart-subtitle">Tickets por tipo de problema</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Mostrar:</span>
+              <button class="filter-pill pill-catvol" data-limit="top5">Top 5</button>
+              <button class="filter-pill pill-catvol" data-limit="top10">Top 10</button>
+              <button class="filter-pill pill-catvol active" data-limit="all">Todos</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:300px">
+            <canvas id="chartCatVol"></canvas>
+          </div>
+        </div>
+
+        <!-- CSAT by category -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">CSAT por Categoría</div>
+              <div class="chart-subtitle">Satisfacción según tipo de consulta</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Orden:</span>
+              <button class="filter-pill pill-csatcat active" data-sort="desc">Mayor → Menor</button>
+              <button class="filter-pill pill-csatcat" data-sort="asc">Menor → Mayor</button>
+              <select class="filter-select" id="sel-csatcat-thresh" title="Umbral máximo CSAT">
+                <option value="0">Sin umbral</option>
+                <option value="4.4">CSAT &lt; 4.4</option>
+                <option value="4.2">CSAT &lt; 4.2</option>
+                <option value="4.0">CSAT &lt; 4.0</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:300px">
+            <canvas id="chartCsatCat"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Charts row 2 -->
+      <div class="charts-grid col-2">
+
+        <!-- Shifts -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">Distribución por Turno</div>
+              <div class="chart-subtitle">Carga operativa por horario de atención</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Tipo:</span>
+              <button class="filter-pill pill-shift active" data-type="doughnut">Donut</button>
+              <button class="filter-pill pill-shift" data-type="bar">Barras</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:240px">
+            <canvas id="chartShift"></canvas>
+          </div>
+        </div>
+
+        <!-- Tenure -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-meta">
+              <div class="chart-title">Agentes por Antigüedad</div>
+              <div class="chart-subtitle">Distribución del equipo por nivel de experiencia</div>
+            </div>
+            <div class="filter-bar">
+              <span class="filter-label">Ordenar:</span>
+              <button class="filter-pill pill-tenure active" data-order="value">Mayor vol.</button>
+              <button class="filter-pill pill-tenure" data-order="asc">Menor vol.</button>
+              <button class="filter-pill pill-tenure" data-order="alpha">A → Z</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:240px">
+            <canvas id="chartTenure"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Manager bar -->
+      <div class="chart-card" style="margin-bottom:32px">
+        <div class="chart-header">
+          <div class="chart-meta">
+            <div class="chart-title">Comparativo de Gerentes</div>
+            <div class="chart-subtitle">CSAT promedio, volumen de casos o tasa de escalación</div>
+          </div>
+          <div class="filter-bar">
+            <span class="filter-label">Métrica:</span>
+            <button class="filter-pill pill-mgrbar active" data-metric="csat">CSAT</button>
+            <button class="filter-pill pill-mgrbar" data-metric="vol">Volumen</button>
+            <button class="filter-pill pill-mgrbar" data-metric="escalation">Escalación</button>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="chartMgrBar"></canvas>
+        </div>
+      </div>
+
+    </div><!-- /view-operativo -->
+
+  </main>
+</div><!-- /app -->
+
+<script src="dashboard.js"></script>
+</body>
+</html>
